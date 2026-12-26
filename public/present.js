@@ -653,6 +653,7 @@
           state.items.push(item);
           renderItemList();
           closeForm();
+          revealCart();
         }).catch(function (err) {
           addBtn.disabled = false;
           addBtn.textContent = "Add to package";
@@ -836,6 +837,35 @@
       list.appendChild(row);
     });
     saveDraftToCache({ quiet: true });
+  }
+
+  /* The item picker is tall, so the IN CART list sits below the fold.
+     After a goodie is tucked in, bring the whole cart into view. */
+  function revealCart() {
+    var list = $("itemList");
+    if (!list || !state.items.length) return;
+    var run = function () {
+      var rows = list.querySelectorAll(".item-row");
+      if (!rows.length) return;
+      var head = list.previousElementSibling;
+      var topEl = head && head.classList.contains("receipt-rule") && head.previousElementSibling
+        ? head.previousElementSibling : list;
+      var top = topEl.getBoundingClientRect().top;
+      var bottom = rows[rows.length - 1].getBoundingClientRect().bottom;
+      var foot = list.parentElement.querySelector(".receipt-foot");
+      if (foot) bottom = Math.max(bottom, foot.getBoundingClientRect().bottom);
+      var pad = 16;
+      if (top >= pad && bottom <= window.innerHeight - pad) return;
+      var target;
+      if (bottom - top + pad * 2 <= window.innerHeight) {
+        target = window.scrollY + bottom - window.innerHeight + pad;
+        if (window.scrollY + top - target < pad) target = window.scrollY + top - pad;
+      } else {
+        target = window.scrollY + top - pad;
+      }
+      window.scrollTo({ top: Math.max(0, target), behavior: "smooth" });
+    };
+    requestAnimationFrame(function () { requestAnimationFrame(run); });
   }
 
   /* ---- draft persistence (localStorage) ---- */

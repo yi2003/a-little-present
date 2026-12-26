@@ -254,6 +254,8 @@ section.panel.panel--receipt button.type-btn {
   font-size: 0.62rem;
 }
 section.panel.panel--receipt .item-list { gap: 0; margin-top: 0; min-height: 8px; }
+section.panel.panel--receipt .item-list,
+#itemList { overflow: visible; max-height: none; height: auto; }
 section.panel.panel--receipt .item-row {
   border: none;
   border-radius: 0;

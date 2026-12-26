@@ -1,10 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
   <circle cx="48" cy="48" r="44" fill="#fbf4e8" stroke="#e0cfa8" stroke-width="2"/>
-  <g stroke-linecap="round" stroke-linejoin="round" fill="none">
-    <path d="M20 52 h8 a 6 6 0 0 0 6 -6 v-16 a 6 6 0 0 1 6 -6 h30" stroke="#9D3F36" stroke-width="3.2"/>
-    <path d="M76 44 h-8 a 6 6 0 0 0 -6 6 v16 a 6 6 0 0 1 -6 6 h-30" stroke="#9D3F36" stroke-width="3.2"/>
-    <path d="M44 30 l-5 14 h6 l-6 14" stroke="#8A6A4A" stroke-width="3.4"/>
-    <circle cx="66" cy="30" r="5" fill="#7a9e62" stroke="none" opacity="0.9"/>
-    <path d="M44 26 h-6 a 5 5 0 0 0 -5 5 v6" stroke="#9D3F36" stroke-width="2.6" stroke-dasharray="3 3"/>
+  <g transform="rotate(-8 48 48)">
+    <!-- ticket body with notched left/right edges and a scalloped tear edge -->
+    <path d="M20 32 h56 v11 a5 5 0 0 0 0 10 v11 h-56 v-11 a5 5 0 0 0 0 -10 z"
+          fill="#fdfaf3" stroke="#9b3b30" stroke-width="3" stroke-linejoin="round"/>
+    <!-- dashed tear line -->
+    <path d="M62 34 v28" stroke="#6b4f3a" stroke-width="2.2" stroke-dasharray="3 3.2" stroke-linecap="round"/>
+    <!-- heart on the main stub -->
+    <path d="M41 55 c-7 -4.6 -10 -8 -10 -11.4 c0 -2.8 2.1 -4.8 4.7 -4.8 c2 0 3.9 1.1 5.3 3 c1.4 -1.9 3.3 -3 5.3 -3 c2.6 0 4.7 2 4.7 4.8 c0 3.4 -3 6.8 -10 11.4 z"
+          fill="#9b3b30"/>
+    <!-- little star on the tear-off stub -->
+    <path d="M69 41.5 l1.6 3.3 l3.6 0.5 l-2.6 2.5 l0.6 3.6 l-3.2 -1.7 l-3.2 1.7 l0.6 -3.6 l-2.6 -2.5 l3.6 -0.5 z"
+          fill="#5b7d52"/>
+    <!-- ticket lines -->
+    <path d="M27 60 h28" stroke="#6b4f3a" stroke-width="1.8" stroke-linecap="round" opacity="0.55"/>
   </g>
 </svg>
