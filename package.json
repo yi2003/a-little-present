@@ -1,0 +1,15 @@
+{
+  "name": "alittlepresent",
+  "version": "1.0.0",
+  "description": "A Little Present — a digital care package / present delivery site. Build a little box of goodies, get a link, and send it to someone special.",
+  "type": "commonjs",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT"
+}

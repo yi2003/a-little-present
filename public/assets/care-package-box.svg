@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420">
+  <defs>
+    <linearGradient id="kraftFront" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d9b98c"/>
+      <stop offset="1" stop-color="#c2a074"/>
+    </linearGradient>
+    <linearGradient id="kraftFlap" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#cfa96f"/>
+      <stop offset="1" stop-color="#c09c6d"/>
+    </linearGradient>
+  </defs>
+
+  <!-- back flaps -->
+  <path d="M 20 118 L 150 40 L 270 40 L 400 118 L 270 118 L 210 78 L 150 118 Z" fill="url(#kraftFlap)" stroke="#a9895f" stroke-width="3" stroke-linejoin="round" opacity="0.9"/>
+  <line x1="210" y1="78" x2="210" y2="118" stroke="#a9895f" stroke-width="3"/>
+
+  <!-- front face -->
+  <path d="M 26 116 L 394 116 L 394 388 Q 394 402 380 402 L 40 402 Q 26 402 26 388 Z" fill="url(#kraftFront)" stroke="#a9895f" stroke-width="3.5" stroke-linejoin="round"/>
+
+  <!-- top edge shadow -->
+  <path d="M 26 116 L 394 116 L 394 132 L 26 132 Z" fill="#b89568" opacity="0.6"/>
+
+  <!-- tape -->
+  <g>
+    <rect x="188" y="100" width="46" height="316" fill="#e9d9b8" stroke="#cbb58c" stroke-width="2" opacity="0.92"/>
+    <rect x="80" y="176" width="262" height="46" fill="#e9d9b8" stroke="#cbb58c" stroke-width="2" opacity="0.92"/>
+    <line x1="210" y1="100" x2="210" y2="416" stroke="#d8c39a" stroke-width="1.4" opacity="0.7"/>
+    <line x1="80" y1="199" x2="342" y2="199" stroke="#d8c39a" stroke-width="1.4" opacity="0.7"/>
+  </g>
+
+  <!-- heart sticker -->
+  <g transform="translate(318, 330)">
+    <circle r="30" fill="#fdf8ee" stroke="#e0cfa8" stroke-width="2"/>
+    <path d="M0 -8 c-8 -10 -19 -4 -19 5 c0 7 8 12 19 17 c11 -5 19 -10 19 -17 c0 -9 -11 -15 -19 -5 Z" fill="#9D3F36" opacity="0.9"/>
+  </g>
+
+  <!-- sparkle -->
+  <path d="M 96 300 l 5 12 l 12 5 l -12 5 l -5 12 l -5 -12 l -12 -5 l 12 -5 Z" fill="#9D3F36" opacity="0.35"/>
+</svg>

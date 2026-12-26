@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 160">
+  <g transform="rotate(1.6 210 80)">
+    <rect x="12" y="12" width="396" height="136" rx="14" fill="#f7ede1" opacity="0.35"/>
+    <rect x="18" y="18" width="384" height="124" rx="12" fill="none" stroke="#9D3F36" stroke-width="4" stroke-dasharray="9 7"/>
+    <rect x="30" y="30" width="360" height="100" rx="8" fill="none" stroke="#9D3F36" stroke-width="1.6" opacity="0.75"/>
+    <!-- paper plane -->
+    <g transform="translate(210 62)">
+      <path d="M -20 6 L 22 -12 L 12 12 L -6 6 Z" fill="#9D3F36" opacity="0.8"/>
+      <path d="M -6 6 L 12 12 L 4 2 Z" fill="#9D3F36" opacity="0.5"/>
+      <line x1="-24" y1="14" x2="6" y2="14" stroke="#9D3F36" stroke-width="2" stroke-dasharray="4 3" opacity="0.6"/>
+      <line x1="-24" y1="22" x2="-2" y2="22" stroke="#9D3F36" stroke-width="2" stroke-dasharray="4 3" opacity="0.6"/>
+    </g>
+    <text x="210" y="118" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="28" font-weight="700" letter-spacing="2" fill="#9D3F36">SEND YOUR PACKAGE</text>
+  </g>
+</svg>
