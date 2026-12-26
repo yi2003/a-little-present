@@ -50,9 +50,14 @@ const MIME = {
 const MAX_BODY_BYTES = 28 * 1024 * 1024; // 28MB — covers 5MB photos + voice memos
 
 function ensureDirs() {
-  [PACKAGES_DIR, UPLOADS_DIR].forEach((dir) => {
-    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-  });
+  try {
+    [PACKAGES_DIR, UPLOADS_DIR].forEach((dir) => {
+      if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+    });
+  } catch (err) {
+    // Read-only filesystem (e.g. serverless hosts): the site still serves;
+    // share links are self-contained, so no stored packages are needed.
+  }
 }
 
 function newId(len) {

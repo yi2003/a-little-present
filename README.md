@@ -58,7 +58,7 @@ server.js            the server + API
 public/
   index.html         builder + recipient views + modals
   styles.css         kraft / receipt / stamp design system
-  app.js             all client logic
+  present.js         all client logic
   assets/            hand-made SVG art (label, stamps, icons, box…)
 data/                created at runtime (packages + uploads)
 ```
@@ -70,3 +70,12 @@ data/                created at runtime (packages + uploads)
   `POST /api/packages` (or add a checkout step before it).
 - Branding ("A Little Present Co.") and footer credit can be swapped in
   `index.html` and the SVG stamps.
+
+## Deploying to Vercel
+
+The site is deployed as static files from `public/` (see `vercel.json`, which
+rewrites `/p/:id` to `index.html`). Share links are self-contained:
+`/p/share#d=...` carries the whole package (deflate + base64url) in the URL
+fragment, so no database or file storage is needed. The client script is named
+`present.js` because Vercel would treat a top-level `app.js` as a serverless
+function. `npm start` still runs the local Node server as before.

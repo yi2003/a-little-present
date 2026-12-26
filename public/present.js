@@ -100,29 +100,15 @@
     try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
   }
 
-  /** Upload a blob to the server; returns a Promise of /uploads/... URL. */
+  /**
+   * Keep a blob inline as a data: URL so photos, drawings and voice memos
+   * travel inside the share link itself (no upload storage needed).
+   */
   function uploadBlob(blob, filename) {
     return new Promise(function (resolve, reject) {
       var reader = new FileReader();
       reader.onerror = function () { reject(new Error("Could not read file")); };
-      reader.onload = function () {
-        fetch("/api/upload", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ filename: filename, data: reader.result })
-        })
-          .then(function (r) {
-            return r.text().then(function (text) {
-              var data = null;
-              try { data = text ? JSON.parse(text) : null; } catch (e) {}
-              if (!r.ok) throw new Error((data && data.error) || "Upload failed");
-              if (!data || !data.fileUrl) throw new Error("Upload failed: missing file URL");
-              return data.fileUrl;
-            });
-          })
-          .then(resolve)
-          .catch(reject);
-      };
+      reader.onload = function () { resolve(String(reader.result)); };
       reader.readAsDataURL(blob);
     });
   }
@@ -580,7 +566,7 @@
                 return;
               }
               uploading = true;
-              status.textContent = "Uploading...";
+              status.textContent = "Saving...";
               uploadBlob(blob, "voice." + voiceExtForMime(recType))
                 .then(function (fileUrl) {
                   showMemo(fileUrl);
@@ -965,6 +951,101 @@
     }
   }
 
+  /* ---- self-contained share links ----
+     The whole package is deflate-compressed and base64url-encoded into the
+     URL fragment: /p/share#d=z<payload>. Fragments never reach the server,
+     so links keep working on static / serverless hosts with no database. */
+  function bytesToB64url(bytes) {
+    var bin = "";
+    for (var i = 0; i < bytes.length; i += 0x8000) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    }
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function b64urlToBytes(str) {
+    var b64 = str.replace(/-/g, "+").replace(/_/g, "/");
+    while (b64.length % 4) b64 += "=";
+    var bin = atob(b64);
+    var out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function pipeBytes(bytes, stream) {
+    return new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer()
+      .then(function (buf) { return new Uint8Array(buf); });
+  }
+  function slimPackage(pkg) {
+    var out = { t: pkg.title || "", f: pkg.from || "", i: [] };
+    if (pkg.message) out.m = pkg.message;
+    if (pkg.anonymous) out.a = 1;
+    out.i = slimItemsForDraft(pkg.items).map(function (it) {
+      if (it.fileUrl) it.u = it.fileUrl, delete it.fileUrl;
+      return it;
+    });
+    return out;
+  }
+  function expandPackage(slim) {
+    return {
+      id: null,
+      title: slim.t || "",
+      from: slim.f || "",
+      message: slim.m || "",
+      anonymous: !!slim.a,
+      items: (slim.i || []).map(function (it) {
+        if (it.u) { it.fileUrl = it.u; delete it.u; }
+        return it;
+      })
+    };
+  }
+  function encodePackage(pkg) {
+    var bytes = new TextEncoder().encode(JSON.stringify(slimPackage(pkg)));
+    if (typeof CompressionStream === "function") {
+      return pipeBytes(bytes, new CompressionStream("deflate-raw")).then(function (c) {
+        return "z" + bytesToB64url(c);
+      }).catch(function () { return "j" + bytesToB64url(bytes); });
+    }
+    return Promise.resolve("j" + bytesToB64url(bytes));
+  }
+  function decodePackage(payload) {
+    var kind = payload.charAt(0);
+    var bytes;
+    try { bytes = b64urlToBytes(payload.slice(1)); } catch (e) { return Promise.reject(e); }
+    var p;
+    if (kind === "z") {
+      if (typeof DecompressionStream !== "function") return Promise.reject(new Error("unsupported"));
+      p = pipeBytes(bytes, new DecompressionStream("deflate-raw"));
+    } else if (kind === "j") {
+      p = Promise.resolve(bytes);
+    } else {
+      return Promise.reject(new Error("bad payload"));
+    }
+    return p.then(function (raw) {
+      return expandPackage(JSON.parse(new TextDecoder().decode(raw)));
+    });
+  }
+  function hashPayload() {
+    var m = (location.hash || "").match(/^#d=([A-Za-z0-9_-]+)/);
+    return m ? m[1] : null;
+  }
+  /** Turn legacy /uploads/... media into data: URLs so the link is portable. */
+  function inlineUploads(items) {
+    return Promise.all((items || []).map(function (item) {
+      var src = item.fileUrl || item.file_url;
+      if (typeof src !== "string" || src.indexOf("/uploads/") !== 0) return Promise.resolve(item);
+      return fetch(src).then(function (r) {
+        if (!r.ok) throw new Error("missing upload");
+        return r.blob();
+      }).then(function (blob) {
+        return uploadBlob(blob);
+      }).then(function (dataUrl) {
+        var copy = Object.assign({}, item);
+        copy.fileUrl = dataUrl;
+        delete copy.file_url;
+        return copy;
+      }).catch(function () { return item; });
+    }));
+  }
+
   function createPackage() {
     showError("");
     var pkg = collectState();
@@ -974,15 +1055,14 @@
     }
     saveDraftToCache();
     setGenerateBusy(true, "Packing it up…");
-    fetch("/api/packages", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(pkg)
-    })
-      .then(parseApiJson)
-      .then(function (data) {
-        var url = location.origin + data.url;
-        localStorage.removeItem(DRAFT_KEY);
+    var snapshot = { title: pkg.title, from: pkg.from, message: pkg.message, anonymous: pkg.anonymous, items: pkg.items.slice() };
+    inlineUploads(snapshot.items)
+      .then(function (items) {
+        snapshot.items = items;
+        return encodePackage(snapshot);
+      })
+      .then(function (payload) {
+        var url = location.origin + "/p/share#d=" + payload;
         $("linkOutput").value = url;
         $("linkResult").style.display = "flex";
         setGenerateBusy(false);
@@ -990,7 +1070,7 @@
       })
       .catch(function (err) {
         setGenerateBusy(false);
-        showError(err.message || "Could not create package");
+        showError((err && err.message) || "Could not create package");
       });
   }
 
@@ -1434,6 +1514,16 @@
       $("builderView").style.display = "none";
       $("recipientView").style.display = "flex";
       $("recipientFooter").hidden = true;
+      var embedded = hashPayload();
+      if (embedded) {
+        decodePackage(embedded)
+          .then(function (pkg) { renderRecipient(pkg); })
+          .catch(function () {
+            $("notfoundMsg").style.display = "block";
+            $("recipientFooter").hidden = true;
+          });
+        return;
+      }
       fetch("/api/packages/" + match[1])
         .then(function (r) {
           if (!r.ok) throw new Error("not found");
